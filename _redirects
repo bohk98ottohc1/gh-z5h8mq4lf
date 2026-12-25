@@ -1,0 +1,2 @@
+# Cloudflare Pages tự map confirm.html → /confirm (giống /survey).
+# Không rewrite /confirm → /confirm.html (gây vòng 308 ERR_TOO_MANY_REDIRECTS).

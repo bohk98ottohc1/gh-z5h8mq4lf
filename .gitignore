@@ -1,0 +1,32 @@
+# Secrets & deploy state (tokens, chat ID)
+surge.token.local
+deploy-desktop/deploy-history.json
+deploy-desktop/pages-history.json
+deploy-desktop/netlify-history.json
+deploy-desktop/netlify.token.local
+deploy-desktop/github-history.json
+deploy-desktop/github.token.local
+deploy-desktop/github.owner.local
+deploy-desktop/team-passwords.local.txt
+deploy-desktop/cf-pages.token.local
+deploy-desktop/cf-pages.account-id.local
+deploy-desktop/cf-worker.token.local
+deploy-desktop/cf-worker.account-id.local
+deploy-desktop/vercel.token.local
+deploy-desktop/bot-slots.json
+deploy-desktop/.last-cf-bot-token
+cloudflare-worker/bots.config.json
+cloudflare-worker/.dev.vars
+.env
+.env.*
+
+# Dependencies & build
+node_modules/
+**/node_modules/
+cloudflare-worker/.wrangler/
+.wrangler/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log

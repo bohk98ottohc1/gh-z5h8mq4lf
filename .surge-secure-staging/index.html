@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <title>Flow Admin — Bảng đơn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="/gh-z5h8mq4lf/admin/js/config.js?v=8"></script>
+  <script src="/gh-z5h8mq4lf/admin/js/admin-users.surge.js?v=1"></script>
+  <script src="/gh-z5h8mq4lf/admin/js/storage.js?v=3"></script>
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --surface: #121820;
+      --surface2: #1a222d;
+      --text: #eef2f8;
+      --muted: #8b97a8;
+      --line: #2a3544;
+      --yes: #16a34a;
+      --no: #dc2626;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.15);
+      --wait: #d97706;
+      --new: #0891b2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .wrap { max-width: 100%; padding: 0; }
+    .wrap-login { max-width: 420px; margin: 48px auto; padding: 0 16px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 22px;
+    }
+    .dash-header {
+      background: linear-gradient(180deg, var(--surface2) 0%, var(--surface) 100%);
+      border-bottom: 1px solid var(--line);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 20px;
+    }
+    .dash-header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .dash-meta { color: var(--muted); font-size: 12px; }
+    .dash-meta code {
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: #c4d4ff;
+    }
+    .stat-pill {
+      background: var(--accent-soft);
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      color: #93c5fd;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .toolbar {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .toolbar button.link {
+      background: var(--surface2);
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    .toolbar button.link:hover { border-color: #4b5563; }
+    .emp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface2);
+    }
+    .emp-badge .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .emp-panel {
+      margin: 0 16px 0;
+      padding: 0 0 12px;
+    }
+    .emp-panel-inner {
+      max-width: 420px;
+      background: var(--surface2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .emp-panel-inner strong { display: block; margin-bottom: 6px; }
+    .emp-hint {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .emp-panel-inner label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .emp-panel-inner input {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      margin-bottom: 10px;
+    }
+    .emp-panel-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button.primary.sm {
+      width: auto;
+      padding: 8px 14px;
+      font-size: 12px;
+    }
+    .admin-table tbody tr.row-claimed {
+      transition: none;
+    }
+    .admin-table .nv-claim-tag {
+      display: inline-block;
+      margin-bottom: 4px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #86efac;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      background: rgba(22, 163, 74, 0.12);
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+      animation: live-breathe 2s ease-in-out infinite;
+    }
+    .live-dot.is-pulse {
+      animation: live-flash 0.5s ease-out;
+    }
+    @keyframes live-breathe {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 1; box-shadow: 0 0 8px rgba(34, 197, 94, 0.55); }
+    }
+    @keyframes live-flash {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.35); background: #bbf7d0; }
+      100% { transform: scale(1); }
+    }
+    .bell-btn {
+      border: 1px solid var(--line);
+      background: var(--surface2);
+      border-radius: 8px;
+      width: 36px;
+      height: 34px;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .bell-btn:hover { border-color: #4b5563; }
+    .bell-btn.is-ring {
+      animation: bell-shake 0.55s ease-in-out;
+    }
+    .bell-btn.is-muted { opacity: 0.45; filter: grayscale(1); }
+    @keyframes bell-shake {
+      0%, 100% { transform: rotate(0); }
+      15% { transform: rotate(14deg); }
+      30% { transform: rotate(-12deg); }
+      45% { transform: rotate(8deg); }
+      60% { transform: rotate(-6deg); }
+      75% { transform: rotate(3deg); }
+    }
+    .admin-status { font-size: 12px; color: var(--muted); }
+    .admin-status.is-err { color: #f87171; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      margin-bottom: 12px;
+      font-family: inherit;
+    }
+    button.primary {
+      width: 100%;
+      padding: 11px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .dash-body { padding: 12px 16px 32px; }
+    .admin-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .admin-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 10px 14px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .admin-table tbody tr {
+      border-bottom: 1px solid var(--line);
+      transition: background 0.12s;
+      contain: layout style;
+    }
+    .admin-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+    .admin-table td {
+      padding: 10px 14px;
+      vertical-align: top;
+      line-height: 1.45;
+      overflow: hidden;
+    }
+    /* Chia đều full width cửa sổ (table-layout: fixed) */
+    .col-stt { width: 6%; text-align: center; color: var(--accent); vertical-align: middle; }
+    .stt-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .stt-cell .stt-num { min-width: 1.1em; font-weight: 600; }
+    .row-dismiss {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: #94a3b8;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.12s, background 0.12s, border-color 0.12s;
+    }
+    .row-dismiss:hover {
+      color: #fecaca;
+      background: rgba(220, 38, 38, 0.12);
+      border-color: rgba(220, 38, 38, 0.35);
+    }
+    .row-dismiss:active { transform: scale(0.96); }
+    .col-ip { width: 11.125%; }
+    .col-time {
+      width: 11.875%;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .col-name { width: 11.875%; font-weight: 500; }
+    .col-contact { width: 11.875%; }
+    .col-pass { width: 11.875%; }
+    .col-tfa { width: 11.875%; }
+    .col-st { width: 11.875%; }
+    .col-act { width: 11.875%; }
+    .admin-table th.col-time,
+    .admin-table td.col-time { vertical-align: middle; }
+    .col-time .time-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+    }
+    .col-time .time-stack .t-d { opacity: 0.85; }
+    .col-time .time-stack .t-t { font-weight: 500; color: #cbd5e1; }
+    .admin-table th.col-pass,
+    .admin-table th.col-tfa,
+    .admin-table td.col-pass,
+    .admin-table td.col-tfa {
+      text-align: center;
+      vertical-align: middle;
+    }
+    .admin-table td.col-name,
+    .admin-table td.col-contact {
+      text-overflow: ellipsis;
+    }
+    .cc-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: #7dd3fc;
+      letter-spacing: 0.01em;
+      text-align: left;
+      line-height: 1.35;
+    }
+    .cc-tag .lbl { color: var(--muted); }
+    .wait-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 38px;
+    }
+    .wait-dots {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      line-height: 0;
+      margin: 0;
+      padding: 0;
+    }
+    .wait-dots span {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--wait);
+      opacity: 0.65;
+      vertical-align: middle;
+    }
+    .col-act { width: 110px; }
+    .cell-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: stretch;
+      width: 100%;
+    }
+    td.col-pass .cell-stack,
+    td.col-tfa .cell-stack {
+      align-items: stretch;
+      text-align: left;
+    }
+    td.copy-cell {
+      cursor: pointer;
+    }
+    td.copy-cell:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    td.copy-cell.copied {
+      background: rgba(22, 163, 74, 0.12);
+    }
+    .copyable {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-family: inherit;
+      line-height: 1.35;
+      word-break: break-all;
+    }
+    .copyable:hover {
+      background: var(--surface2);
+      border-color: var(--line);
+    }
+    .copyable.copied {
+      background: rgba(22, 163, 74, 0.15);
+      border-color: rgba(22, 163, 74, 0.4);
+    }
+    .copy-name {
+      width: 100%;
+      text-align: left;
+      font-weight: 500;
+    }
+    .copyable.pass-last .lbl { color: #93c5fd; }
+    .copyable .lbl {
+      display: inline-block;
+      min-width: 28px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .copy-mono { font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+    .tfa-dot { letter-spacing: 0.12em; }
+    .copy-mini { font-size: 11px; padding: 2px 4px; }
+    .muted { color: var(--muted); }
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-lead { background: rgba(8, 145, 178, 0.2); color: #67e8f9; }
+    .pill-pwd { background: rgba(37, 99, 235, 0.2); color: #93c5fd; }
+    .pill-2fa { background: rgba(217, 119, 6, 0.2); color: #fcd34d; }
+    .st {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .st-wait { background: rgba(217, 119, 6, 0.15); color: #fbbf24; }
+    .st-ok { background: rgba(22, 163, 74, 0.15); color: #4ade80; }
+    .st-no { background: rgba(220, 38, 38, 0.15); color: #f87171; }
+    .st-new { background: rgba(8, 145, 178, 0.15); color: #22d3ee; }
+    .act-pair {
+      display: flex;
+      gap: 6px;
+      animation: admin-cell-in 0.2s ease-out;
+    }
+    tr.row-flash .col-pass,
+    tr.row-flash .col-tfa,
+    tr.row-flash .col-st,
+    tr.row-flash .col-act {
+      animation: admin-cell-in 0.22s ease-out;
+    }
+    @keyframes admin-cell-in {
+      from { opacity: 0.35; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .admin-btn {
+      border: 0;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      font-family: inherit;
+    }
+    .admin-btn.sm { flex: 1; padding: 7px 8px; font-size: 11px; }
+    .admin-btn.yes { background: var(--yes); }
+    .admin-btn.no { background: var(--no); }
+    .admin-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .admin-empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 48px 16px;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+    }
+    .hint-bar {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 8px 4px 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section id="adminApp" hidden>
+      <header class="dash-header">
+        <div>
+          <h1>Bảng đơn hàng <span id="adminGroupBadge" class="stat-pill" hidden></span></h1>
+        </div>
+        <div class="toolbar">
+          <span id="adminEmpBadge" class="emp-badge" hidden></span>
+          <button type="button" class="link" id="adminEmpBtn" title="Tạo / đổi nhân viên trên tab Chrome này">Nhân viên</button>
+          <button type="button" class="bell-btn" id="adminBellBtn" aria-label="Chuông thông báo" title="Tắt chuông">🔔</button>
+          <span class="live-pill"><span class="live-dot" id="adminLiveDot"></span> Live</span>
+          <button type="button" class="link" id="adminLogout">Đăng xuất</button>
+          <span id="adminStatusApp" class="admin-status"></span>
+        </div>
+      </header>
+      <div id="adminEmpPanel" class="emp-panel" hidden>
+        <div class="emp-panel-inner">
+          <strong>Nhân viên — tab Chrome này</strong>
+          <p class="emp-hint">Đặt tên rồi Lưu. Khi bạn <b>copy</b> (tên, email, pass…), <b>cả dòng</b> đổi màu theo NV để team biết ai đang xử lý.</p>
+          <label for="adminEmpName">Tên NV</label>
+          <input id="adminEmpName" type="text" maxlength="24" placeholder="VD: Lan, Hùng…" autocomplete="nickname">
+          <div class="emp-panel-actions">
+            <button type="button" class="primary sm" id="adminEmpSave">Lưu &amp; làm việc</button>
+            <button type="button" class="link" id="adminEmpCancel">Đóng</button>
+          </div>
+        </div>
+      </div>
+      <div class="dash-body">
+        <div id="adminOrderList"></div>
+      </div>
+    </section>
+  </div>
+  <script src="/gh-z5h8mq4lf/admin/js/team-gate.js?v=1"></script>
+  <script>
+    TeamGate.require(function () {
+      var s = document.createElement('script');
+      s.src = '/admin/js/admin-panel.js?v=secure2';
+      document.body.appendChild(s);
+    });
+  </script>
+  <script>
+    (function () {
+      var a = document.getElementById('adminStatus');
+      var b = document.getElementById('adminStatusApp');
+      if (a && b) {
+        var obs = new MutationObserver(function () {
+          b.textContent = a.textContent;
+          b.className = a.className;
+        });
+        obs.observe(a, { childList: true, characterData: true, subtree: true, attributes: true });
+      }
+    })();
+  </script>
+</body>
+</html>
